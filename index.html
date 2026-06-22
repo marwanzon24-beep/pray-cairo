@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui;
+  background:#f6f6f6;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  padding:15px;
+  background:#fff;
+  font-weight:600;
+}
+
+/* CARD */
+.card{
+  background:#fff;
+  margin:12px;
+  padding:15px;
+  border-radius:16px;
+}
+
+/* DAY */
+.day{
+  font-size:14px;
+  margin-bottom:10px;
+}
+
+/* PROGRESS */
+.progress{
+  height:6px;
+  background:#eee;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progress div{
+  width:25%;
+  height:100%;
+  background:#c79a3b;
+}
+
+/* PRAYERS */
+.prayers{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin-top:10px;
+}
+
+.prayer{
+  border-radius:12px;
+  padding:10px;
+  text-align:center;
+  font-size:11px;
+  background:#e5e5e5;
+}
+
+/* STATES */
+.pending{background:#e5e5e5}
+.done{background:#22c55e;color:#fff}
+.missed{background:#ef4444;color:#fff}
+
+.status{
+  margin-top:4px;
+  font-size:10px;
+}
+
+.timer{
+  font-size:10px;
+}
+
+/* SCORE */
+.score{
+  margin:12px;
+  padding:20px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#4b006e,#6d1fa1);
+  color:#fff;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div>Marwan</div>
+  <div>Sign out</div>
+</div>
+
+<div class="card">
+  <div class="day">Day 9 of 81</div>
+  <div class="progress"><div></div></div>
+</div>
+
+<div class="card">
+  <b>Today</b>
+
+  <div class="prayers">
+
+    <div class="prayer pending" onclick="done('fajr',this)">
+      Fajr
+      <div class="timer" id="fajr-t"></div>
+      <div class="status" id="fajr-s">pending</div>
+    </div>
+
+    <div class="prayer pending" onclick="done('dhuhr',this)">
+      Dhuhr
+      <div class="timer" id="dhuhr-t"></div>
+      <div class="status" id="dhuhr-s">pending</div>
+    </div>
+
+    <div class="prayer pending" onclick="done('asr',this)">
+      Asr
+      <div class="timer" id="asr-t"></div>
+      <div class="status" id="asr-s">pending</div>
+    </div>
+
+    <div class="prayer pending" onclick="done('maghrib',this)">
+      Maghrib
+      <div class="timer" id="maghrib-t"></div>
+      <div class="status" id="maghrib-s">pending</div>
+    </div>
+
+    <div class="prayer pending" onclick="done('isha',this)">
+      Isha
+      <div class="timer" id="isha-t"></div>
+      <div class="status" id="isha-s">pending</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="score">
+  <h2 id="score">0%</h2>
+  Behavior Score
+</div>
+
+<script>
+let duration = 40*60
+let prayers = ["fajr","dhuhr","asr","maghrib","isha"]
+
+let data = JSON.parse(localStorage.getItem("real")||"{}")
+
+prayers.forEach(p=>{
+  if(!data[p]){
+    data[p]={start:Date.now(),status:"pending"}
+  }
+})
+
+function update(){
+  let doneCount=0
+
+  prayers.forEach(p=>{
+    let t=document.getElementById(p+"-t")
+    let s=document.getElementById(p+"-s")
+    let parent=t.parentElement
+
+    let diff=(Date.now()-data[p].start)/1000
+    let left=duration-diff
+
+    if(data[p].status=="done"){
+      parent.className="prayer done"
+      t.innerText=""
+      s.innerText="done"
+      doneCount++
+      return
+    }
+
+    if(left<=0){
+      data[p].status="missed"
+      parent.className="prayer missed"
+      t.innerText=""
+      s.innerText="missed"
+      return
+    }
+
+    parent.className="prayer pending"
+
+    let m=Math.floor(left/60)
+    let sec=Math.floor(left%60)
+
+    t.innerText=m+":"+(sec<10?"0"+sec:sec)
+    s.innerText="pending"
+  })
+
+  document.getElementById("score").innerText = (doneCount/5*100)+"%"
+
+  localStorage.setItem("real",JSON.stringify(data))
+}
+
+function done(name){
+  data[name].status="done"
+  update()
+}
+
+setInterval(update,1000)
+update()
+</script>
+
+</body>
+</html>
